@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///database/evision.db"
 
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
 
     model_directory: str = "../models/trained"
 
