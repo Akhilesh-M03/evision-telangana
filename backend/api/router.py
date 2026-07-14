@@ -7,6 +7,7 @@ from api.routes.predictions import router as predictions_router
 # from api.routes.recommendations import router as recommendations_router
 from api.routes.charging_stations import router as charging_stations_router
 from api.routes.dashboard import router as dashboard_router
+from api.routes.assistant import router as assistant_router
 
 api_router = APIRouter()
 
@@ -16,4 +17,5 @@ api_router.include_router(charging_stations_router)
 api_router.include_router(dashboard_router)
 api_router.include_router(analytics_router)
 api_router.include_router(predictions_router)
+api_router.include_router(assistant_router)
 # api_router.include_router(recommendations_router) # commented out since we are not implementing it yet
