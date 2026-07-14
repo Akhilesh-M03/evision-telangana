@@ -17,6 +17,8 @@ import {
 import { MapContainer, TileLayer, CircleMarker, GeoJSON } from 'react-leaflet';
 import { useDistrict, useDistricts } from '../../hooks/useDistricts';
 import { getPriorityColor } from '../../utils/colors';
+import { useDistrictRecommendation, usePriorityScores } from '../../hooks/useRecommendations';
+
 
 // Component to dynamically pan Leaflet Map
 function ChangeView({ center }) {
@@ -34,7 +36,7 @@ export function ExplorerTab({ selectedDistrict, setSelectedDistrict, geojsonData
   const { data: districtDataResponse, isLoading, isError } = useDistrict(selectedDistrict);
   const { data: allDistrictsResponse, isLoading: isAllLoading } = useDistricts(1, 100);
 
-  if (isLoading || isAllLoading) {
+  if (isLoading || isAllLoading || isRecLoading || isPriorityLoading) {
     return (
       <div className="space-y-4 flex flex-col h-[calc(100vh-105px)] animate-pulse">
         <div className="flex justify-between pb-2.5">
@@ -401,7 +403,7 @@ export function ExplorerTab({ selectedDistrict, setSelectedDistrict, geojsonData
           
           {/* Recommendations Scrollable List */}
           <div className="flex-1 overflow-y-auto space-y-2 my-2.5 pr-1 min-h-0">
-            {(activeData.recommendations || []).map((rec, i) => (
+            {(recommendation?.recommendations || []).map((rec, i) => (
               <div key={i} className="bg-slate-50 border border-slate-100 hover:border-emerald-100 rounded-xl p-2.5 flex justify-between items-center transition-all group">
                 <div className="flex gap-2.5 items-center min-w-0">
                   <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 flex-shrink-0 group-hover:bg-emerald-100/70">
@@ -417,7 +419,7 @@ export function ExplorerTab({ selectedDistrict, setSelectedDistrict, geojsonData
                 </span>
               </div>
             ))}
-            {(!activeData.recommendations || activeData.recommendations.length === 0) && (
+            {(!recommendation?.recommendations || recommendation.recommendations.length === 0) && (
               <div className="text-center text-slate-400 text-xs py-4">No specific recommendations at this time.</div>
             )}
           </div>
@@ -427,16 +429,16 @@ export function ExplorerTab({ selectedDistrict, setSelectedDistrict, geojsonData
             <div className="flex justify-between items-center text-xs">
               <div>
                 <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-none">Estimated Additional Investment</p>
-                <p className="text-base font-black text-emerald-800 mt-1.5 leading-none">₹ {activeData.investmentRequired || '0'} Cr</p>
+                <p className="text-base font-black text-emerald-800 mt-1.5 leading-none">₹ {recommendation?.investmentRequired || '0'} Cr</p>
               </div>
               <div className="text-right">
                 <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-none">Recommended Stations</p>
-                <p className="text-base font-black text-emerald-800 mt-1.5 leading-none">{activeData.recommendedStations || 0}</p>
+                <p className="text-base font-black text-emerald-800 mt-1.5 leading-none">{recommendation?.recommendedStations || 0}</p>
               </div>
             </div>
             
             <p className="text-[9.5px] text-emerald-800 font-bold border-t border-emerald-100/50 pt-2 text-center">
-              Potential to meet {activeData.coveragePotential || 90}% of future demand by FY2026
+              Potential to meet {recommendation?.coveragePotential || 90}% of future demand by FY2026
             </p>
           </div>
         </div>

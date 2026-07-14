@@ -18,4 +18,4 @@ api_router.include_router(dashboard_router)
 api_router.include_router(analytics_router)
 api_router.include_router(predictions_router)
 api_router.include_router(assistant_router)
-# api_router.include_router(recommendations_router) # commented out since we are not implementing it yet
+api_router.include_router(recommendations_router) # commented out since we are not implementing it yet

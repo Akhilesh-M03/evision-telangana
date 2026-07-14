@@ -20,6 +20,8 @@ import {
 import { useDashboardOverview, useDashboardTrends } from '../../hooks/useDashboard';
 import { useDistricts } from '../../hooks/useDistricts';
 import { getPriorityColor } from '../../utils/colors';
+import { usePriorityScores } from '../../hooks/useRecommendations';
+
 
 // Component to dynamically pan Leaflet Map
 function ChangeView({ center }) {
@@ -38,7 +40,7 @@ export function DashboardTab({ selectedDistrict, setSelectedDistrict, geojsonDat
   const { data: trendsData, isLoading: isTrendsLoading } = useDashboardTrends();
   const { data: districtsData, isLoading: isDistrictsLoading } = useDistricts(1, 100);
 
-  if (isOverviewLoading || isDistrictsLoading) {
+  if (isOverviewLoading || isDistrictsLoading || isPriorityLoading) {
     return (
       <div className="flex flex-col gap-4 h-full min-h-[500px] animate-pulse">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -256,8 +258,8 @@ export function DashboardTab({ selectedDistrict, setSelectedDistrict, geojsonDat
                       key={d.name}
                       center={d.coordinates || [17, 78]}
                       radius={d.name === selectedDistrict ? 22 : 14}
-                      fillColor={getPriorityColor(d.priorityLevel)}
-                      color={d.name === selectedDistrict ? '#ffffff' : getPriorityColor(d.priorityLevel)}
+                      fillColor={getPriorityColor(((priorityScores || []).find(p => p.district === d.name)?.priorityLevel?.toLowerCase() || 'low'))}
+                      color={d.name === selectedDistrict ? '#ffffff' : getPriorityColor(((priorityScores || []).find(p => p.district === d.name)?.priorityLevel?.toLowerCase() || 'low'))}
                       weight={d.name === selectedDistrict ? 3.5 : 1}
                       opacity={0.85}
                       fillOpacity={0.65}
@@ -408,7 +410,7 @@ export function DashboardTab({ selectedDistrict, setSelectedDistrict, geojsonDat
             </div>
             <div className="border-t border-slate-100 pt-3 flex-1 flex flex-col justify-between">
               <p className="text-xs text-slate-600 leading-relaxed">
-                <span className="font-semibold text-slate-900">{overviewData?.aiInsights?.summary || 'Hyderabad, Rangareddy & Medchal-Malkajgiri'}</span> are flagged as Critical zones. Priority scored at {activeData?.priorityScore || 'N/A'}/10 for {selectedDistrict}. Strong demand correlates with urbanization.
+                <span className="font-semibold text-slate-900">{overviewData?.aiInsights?.summary || 'Hyderabad, Rangareddy & Medchal-Malkajgiri'}</span> are flagged as Critical zones. Priority scored at {((priorityScores || []).find(p => p.district === selectedDistrict)?.priorityScore) || 'N/A'}/10 for {selectedDistrict}. Strong demand correlates with urbanization.
               </p>
               <div className="grid grid-cols-3 gap-2 mt-2">
                 {[
