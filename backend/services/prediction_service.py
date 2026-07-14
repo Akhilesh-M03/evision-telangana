@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Any
 
 import pandas as pd
 from sqlmodel import Session
@@ -33,10 +33,12 @@ class PredictionService:
 
     def _get_latest_model_path(self) -> Path:
         """Find the most recently modified model checkpoint."""
-        if not DEFAULT_TRAINED_MODELS_DIR.exists():
-            raise ModelNotTrainedError("Trained models directory does not exist.")
+        # The model is saved as .joblib in the models directory, not .pkl in trained/
+        model_dir = DEFAULT_TRAINED_MODELS_DIR.parent
+        if not model_dir.exists():
+            raise ModelNotTrainedError("Models directory does not exist.")
 
-        models = list(DEFAULT_TRAINED_MODELS_DIR.glob("*.pkl"))
+        models = list(model_dir.glob("*.joblib"))
         if not models:
             raise ModelNotTrainedError(
                 "No trained model found. Please complete model training before generating predictions."

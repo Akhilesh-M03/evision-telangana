@@ -4,7 +4,7 @@ from api.routes.analytics import router as analytics_router
 from api.routes.districts import router as districts_router
 from api.routes.health import router as health_router
 from api.routes.predictions import router as predictions_router
-# from api.routes.recommendations import router as recommendations_router
+from api.routes.recommendations import router as recommendations_router
 from api.routes.charging_stations import router as charging_stations_router
 from api.routes.dashboard import router as dashboard_router
 from api.routes.assistant import router as assistant_router

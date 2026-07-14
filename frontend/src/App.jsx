@@ -89,10 +89,8 @@ function App() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatHistory]);
 
-  const activeData = districtData[selectedDistrict];
-
-  // Map markers list
-  const districtsList = Object.values(districtData);
+  const { data: districtsResponse } = useDistricts();
+  const districtsList = districtsResponse?.data?.data || [];
 
   const [geojsonData, setGeojsonData] = useState(null);
 
@@ -105,130 +103,8 @@ function App() {
       .catch(err => console.error("Error loading Telangana GeoJSON:", err));
   }, []);
 
-
-  const styleDistrictFeature = (feature) => {
-    const districtName = feature.properties.D_NAME;
-    let normalizedName = districtName;
-    if (districtName === "Jayashankar") normalizedName = "Jayashankar Bhupalpally";
-    else if (districtName === "Yadadri Badrari") normalizedName = "Yadadri Bhuvanagiri";
-    else if (districtName === "Komaram Bheem") normalizedName = "Kumuram Bheem Asifabad";
-    else if (districtName === "Medchal Malkajgiri") normalizedName = "Medchal-Malkajgiri";
-    else if (districtName === "Warangal Urban") normalizedName = "Warangal Hanamkonda";
-    else if (districtName === "Warangal Rural") normalizedName = "Warangal";
-    
-    const dData = districtData[normalizedName] || 
-                  Object.values(districtData).find(d => d.name.toLowerCase() === normalizedName.toLowerCase());
-    
-    const priorityLevel = dData ? dData.priorityLevel : 'low';
-    const fillColor = getPriorityColor(priorityLevel);
-    
-    const isActive = selectedDistrict.toLowerCase() === normalizedName.toLowerCase() || 
-                   (dData && dData.name === selectedDistrict);
-    
-    return {
-      fillColor: fillColor,
-      weight: isActive ? 2.5 : 1.2,
-      opacity: 1,
-      color: isActive ? '#0f172a' : '#ffffff',
-      fillOpacity: isActive ? 0.8 : 0.55,
-    };
-  };
-
-  const onEachDistrictFeature = (feature, layer) => {
-    const districtName = feature.properties.D_NAME;
-    let normalizedName = districtName;
-    if (districtName === "Jayashankar") normalizedName = "Jayashankar Bhupalpally";
-    else if (districtName === "Yadadri Badrari") normalizedName = "Yadadri Bhuvanagiri";
-    else if (districtName === "Komaram Bheem") normalizedName = "Kumuram Bheem Asifabad";
-    else if (districtName === "Medchal Malkajgiri") normalizedName = "Medchal-Malkajgiri";
-    else if (districtName === "Warangal Urban") normalizedName = "Warangal Hanamkonda";
-    else if (districtName === "Warangal Rural") normalizedName = "Warangal";
-    
-    const dData = districtData[normalizedName] || 
-                  Object.values(districtData).find(d => d.name.toLowerCase() === normalizedName.toLowerCase());
-    
-    const displayName = dData ? dData.name : districtName;
-
-    layer.on({
-      click: () => {
-        setSelectedDistrict(displayName);
-      },
-      mouseover: (e) => {
-        const l = e.target;
-        l.setStyle({
-          fillOpacity: 0.85,
-          weight: 2.2
-        });
-      },
-      mouseout: (e) => {
-        const l = e.target;
-        const isActive = displayName === selectedDistrict;
-        l.setStyle({
-          fillOpacity: isActive ? 0.8 : 0.55,
-          weight: isActive ? 2.5 : 1.2
-        });
-      }
-    });
-
-    const majorDistricts = [
-      "Adilabad", "Nizamabad", "Karimnagar", "Warangal", "Khammam", 
-      "Nalgonda", "Mahabubnagar", "Sangareddy", "Rangareddy", 
-      "Medchal-Malkajgiri", "Hyderabad"
-    ];
-
-    const isMajor = majorDistricts.some(md => md.toLowerCase() === displayName.toLowerCase());
-
-    if (isMajor) {
-      layer.bindTooltip(displayName, {
-        permanent: true,
-        direction: 'center',
-        className: 'district-tooltip-label'
-      });
-    } else {
-      layer.bindTooltip(displayName, {
-        permanent: false,
-        direction: 'top',
-        className: 'district-tooltip-hover'
-      });
-    }
-  };
-
-  // Generate monthly demand trend data from Jan '25 to Nov '26
-  const getForecastTrendData = () => {
-    const baseVal = activeData.demand2026 / 35;
-    const months = [
-      "Jan '25", "Mar '25", "May '25", "Jul '25", "Sep '25", "Nov '25",
-      "Jan '26", "Mar '26", "May '26", "Jul '26", "Sep '26", "Nov '26"
-    ];
-    return months.map((month, idx) => {
-      const growthFactor = 0.5 + idx * 0.08;
-      const val = baseVal * growthFactor * (0.95 + Math.sin(idx * 0.8) * 0.03);
-      let actual = null;
-      let forecast = null;
-      if (idx <= 4) {
-        actual = parseFloat(val.toFixed(2));
-        if (idx === 4) {
-          forecast = actual;
-        }
-      } else {
-        forecast = parseFloat(val.toFixed(2));
-      }
-      return { month, actual, forecast };
-    });
-  };
-
-  // Generate AreaChart data for Dashboard
-  const getAreaChartData = () => {
-    const factor = activeData.demand2030 / 120.0;
-    return DEMAND_DATA.map(d => ({
-      ...d,
-      actual: d.actual ? parseFloat((d.actual * factor * 10).toFixed(1)) : null,
-      forecast: d.forecast ? parseFloat((d.forecast * factor * 10).toFixed(1)) : null,
-    }));
-  };
-
   // Chat message submission
-  const handleSendChat = (textToSend) => {
+  const handleSendChat = async (textToSend) => {
     const query = textToSend || chatInput;
     if (!query.trim()) return;
 
@@ -240,42 +116,28 @@ function App() {
     setChatHistory(newHistory);
     if (!textToSend) setChatInput('');
 
-    // Simulate smart bot response based on selected district
-    setTimeout(() => {
-      let botResponse = "";
-      let showTable = false;
-      let subtext = "";
-      const lowerQuery = query.toLowerCase();
-
-      if (lowerQuery.includes('priorit') && lowerQuery.includes('station')) {
-        botResponse = "Based on AI analysis of demand, capacity gap, growth potential, and infrastructure readiness, the top priority districts for new charging stations are:";
-        showTable = true;
-        subtext = "These districts show high future demand and significant infrastructure gaps. Would you like me to show detailed insights for any of these districts?";
-      } else if (lowerQuery.includes('hyderabad insights')) {
-        botResponse = "Hyderabad is the highest priority district in Telangana with a priority score of 9.6/10. It has over 24,500 active EVs and a projected 2026 demand of 42 GWh. We recommend deploying 45x DC Ultra-Fast (150kW), 105x DC Fast (50kW), and 300x AC Type 2 (22kW) chargers in high-traffic zones like IT corridors and metro stations.";
-      } else if (lowerQuery.includes('compare the top 3') || lowerQuery.includes('compare top 3')) {
-        botResponse = "Comparing the top 3 priority districts:\n\n1. Hyderabad: Priority 9.6/10, EV Count: 24,500, 2026 Demand: 42 GWh, Recommended Stations: 450.\n2. Rangareddy: Priority 9.1/10, EV Count: 18,200, 2026 Demand: 36 GWh, Recommended Stations: 330.\n3. Medchal-Malkajgiri: Priority 8.8/10, EV Count: 12,800, 2026 Demand: 25 GWh, Recommended Stations: 230.\n\nAll three districts show critical capacity gaps and require immediate grid reinforcements and fast-charging deployments.";
-      } else if (lowerQuery.includes('why is rangareddy critical')) {
-        botResponse = "Rangareddy is classified as critical priority (score: 9.1/10) because of its massive EV adoption growth (currently 18,200 EVs) combined with its strategic location wrapping around Hyderabad. It contains major highway arterial routes like the Outer Ring Road (ORR) and transit plazas, where high-power fast charging is essential to support commuter and logistics traffic.";
-      } else if (lowerQuery.includes('highest demand')) {
-        botResponse = "According to our demand models, the districts with the highest projected EV demand in 2026 are Hyderabad (42 GWh), Rangareddy (36 GWh), and Medchal-Malkajgiri (25 GWh). Together, these three districts account for over 60% of the state's total charging demand.";
-      } else if (lowerQuery.includes('capacity gap')) {
-        botResponse = "The districts with the highest grid capacity gaps are Hyderabad (0.18 GWh shortage), Rangareddy (0.12 GWh shortage), and Medchal-Malkajgiri (0.08 GWh shortage). We recommend reinforcing substation grids in these areas before Q3 2025 to avoid peak load overruns.";
-      } else if (lowerQuery.includes('low coverage') || lowerQuery.includes('areas have low coverage')) {
-        botResponse = "Low coverage zones are primarily rural and peripheral districts such as Adilabad, Komaram Bheem, and Narayanpet. Although their current EV demand is low, establishing basic AC charging corridors is recommended to support inter-district travel connectivity.";
-      } else if (lowerQuery.includes('priority') || lowerQuery.includes('score')) {
-        botResponse = `The priority score for ${selectedDistrict} is currently ${activeData.priorityScore}/10. ${activeData.details} Its feasibility score is ${activeData.feasibility}.`;
-      } else if (lowerQuery.includes('forecast') || lowerQuery.includes('future') || lowerQuery.includes('demand') || lowerQuery.includes('2030')) {
-        botResponse = `Based on our machine learning models, EV charging demand in ${selectedDistrict} is projected to grow from ${activeData.demand2026} MWh in 2026 to ${activeData.demand2030} MWh by 2030. This represents a significant upward trend that warrants rapid infrastructure deployment.`;
-      } else if (lowerQuery.includes('recommend') || lowerQuery.includes('place') || lowerQuery.includes('charger') || lowerQuery.includes('station')) {
-        const recDetails = activeData.recs.map(r => `${r.count}x ${r.type} near ${r.area}`).join(', ');
-        botResponse = `For ${selectedDistrict}, we recommend installing: ${recDetails}. Feasibility score is estimated at ${activeData.feasibility} based on grid capacity and road network metrics.`;
-      } else {
-        botResponse = `${selectedDistrict} currently has around ${activeData.evCount.toLocaleString()} active EVs. Our models recommend prioritizing ${activeData.recs[0]?.type || 'charging facilities'} in high-density sectors. Let me know if you would like details on priority scores, feasibility, or charging recommendations!`;
-      }
-
-      setChatHistory(prev => [...prev, { sender: 'bot', text: botResponse, timestamp: formattedTime, showTable, subtext }]);
-    }, 600);
+    try {
+      // Import the api wrapper dynamically or it should be at the top level
+      // Wait, let's just use apiClient directly since we don't have it imported.
+      // But it's better to add the import at the top. I'll do that in a separate step or just do a fetch here.
+      // I will update the import at the top of App.jsx in a moment.
+      const { assistantApi } = await import('./services/api/assistant.js');
+      
+      const response = await assistantApi.chat(query, selectedDistrict);
+      
+      setChatHistory(prev => [...prev, { 
+        sender: 'bot', 
+        text: response.data.answer || response.data.response || response.data.text || response.data.reply || response.data, 
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }]);
+    } catch (error) {
+      console.error("Assistant API error:", error);
+      setChatHistory(prev => [...prev, { 
+        sender: 'bot', 
+        text: "I'm sorry, I'm having trouble connecting to my knowledge base right now. Please try again later.", 
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+      }]);
+    }
   };
 
   // Helper to color markers based on priority score
