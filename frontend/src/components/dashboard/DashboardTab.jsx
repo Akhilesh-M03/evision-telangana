@@ -39,6 +39,7 @@ export function DashboardTab({ selectedDistrict, setSelectedDistrict, geojsonDat
   const { data: overviewData, isLoading: isOverviewLoading, isError: isOverviewError } = useDashboardOverview();
   const { data: trendsData, isLoading: isTrendsLoading } = useDashboardTrends();
   const { data: districtsData, isLoading: isDistrictsLoading } = useDistricts(1, 100);
+  const { data: priorityScores, isLoading: isPriorityLoading } = usePriorityScores();
 
   if (isOverviewLoading || isDistrictsLoading || isPriorityLoading) {
     return (
