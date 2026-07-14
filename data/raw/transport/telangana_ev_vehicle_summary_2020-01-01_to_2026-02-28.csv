@@ -1,0 +1,119 @@
+summaryType,value,evCount
+month,2020-01,195
+month,2020-02,201
+month,2020-05,46
+month,2020-06,304
+month,2020-07,176
+month,2020-08,324
+month,2020-09,404
+month,2020-10,211
+month,2020-11,448
+month,2020-12,393
+month,2021-01,492
+month,2021-02,903
+month,2021-03,1713
+month,2021-04,1210
+month,2021-05,261
+month,2021-06,819
+month,2021-07,1930
+month,2021-08,2010
+month,2021-09,2218
+month,2021-10,2300
+month,2021-11,2705
+month,2021-12,2784
+month,2022-01,3265
+month,2022-02,4476
+month,2022-03,5768
+month,2022-04,6152
+month,2022-05,4866
+month,2022-06,4914
+month,2022-07,4827
+month,2022-08,6093
+month,2022-09,6476
+month,2022-10,6222
+month,2022-11,8451
+month,2022-12,7674
+month,2023-01,7645
+month,2023-02,7388
+month,2023-03,7763
+month,2023-04,8763
+month,2023-05,13577
+month,2023-06,5767
+month,2023-07,7423
+month,2023-08,8045
+month,2023-09,7344
+month,2023-10,7673
+month,2023-11,8977
+month,2023-12,11836
+month,2024-01,10953
+month,2024-02,14116
+month,2024-03,21387
+month,2024-04,5587
+month,2024-05,10630
+month,2024-06,12959
+month,2024-07,18139
+month,2024-08,10369
+month,2024-09,13458
+month,2024-10,11943
+month,2024-11,16755
+month,2024-12,11560
+month,2025-01,12709
+month,2025-02,10843
+month,2025-03,17879
+month,2025-04,11973
+month,2025-05,11896
+month,2025-06,13525
+month,2025-07,14666
+month,2025-08,14279
+month,2025-09,15501
+month,2025-10,14915
+month,2025-11,16313
+month,2025-12,9805
+month,2026-01,9243
+month,2026-02,8257
+vehicleType,2 WHEELER,119
+vehicleType,2W BOV,5
+vehicleType,5 DOOR STEEL SHELL,101
+vehicleType,AF: MULTI-PURPOSE VE,6
+vehicleType,CAGE,10
+vehicleType,CHASSIS,3
+vehicleType,Closed,10031
+vehicleType,Coupe,42
+vehicleType,FULLY BUILT,105
+vehicleType,FULLY BUILT BATTERY,9
+vehicleType,HATCHBACK,46999
+vehicleType,Hackney,3674
+vehicleType,Hard Top,9079
+vehicleType,LIMOUSINE SALOON,1
+vehicleType,METAL,3
+vehicleType,MOTOR CYCLE,7
+vehicleType,MPV,4
+vehicleType,Monocoque,8861
+vehicleType,NA,679
+vehicleType,NOT APPLICABLE,9
+vehicleType,Open,4071
+vehicleType,PASSENGER CAR,13
+vehicleType,PLASTIC,360
+vehicleType,PLATFORM,36
+vehicleType,Pickup,401
+vehicleType,RIGID (PASSENGER CAR,6
+vehicleType,SCOOTER,709
+vehicleType,SOLLO WITH PILLION,1
+vehicleType,SOLO WITH PIILLION,5
+vehicleType,SOLO WITH PILION,1
+vehicleType,SOLO WITH PILLION,1670
+vehicleType,SOLO WITH PILLION (M,1
+vehicleType,SUV,12
+vehicleType,Saloon,5018
+vehicleType,Sedan,10882
+vehicleType,Soft Top,1490
+vehicleType,Solo,422589
+vehicleType,Station Wagon,5848
+vehicleType,Steel Body,82
+vehicleType,TIPPER,82
+vehicleType,TWO WHEELER,4
+vehicleType,TWO WHEELER SOLO PIL,2
+vehicleType,TWO WHEELER-SOLO WIT,12
+vehicleType,Tourer,2
+vehicleType,UNKNOWN,42
+vehicleType,Van,6
